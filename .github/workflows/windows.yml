@@ -1,0 +1,22 @@
+name: Windows checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.428
+      - run: dotnet restore AtlasDeck.csproj --locked-mode
+      - run: dotnet run --project tests -c Release
+      - run: dotnet publish AtlasDeck.csproj -c Release --no-restore -o ../portable
+      - shell: pwsh
+        run: |
+          $p = Start-Process ../portable/AtlasDeck.exe -ArgumentList '--preview-test' -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or !(Test-Path preview.png)) { throw "Render failed" }

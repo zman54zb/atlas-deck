@@ -1,0 +1,47 @@
+ATLAS DECK 1.1.1 RC1    /    WINDOWS x64    /    GAMDIAS ATLAS M1
+
+FIRST RUN
+1. Extract the entire ZIP to a permanent folder on your PC. PresentMon is optional and distributed separately. The Windows runtime is bundled. This independent build is unsigned.
+2. Close the old browser controller. Exit ZEUS CAST from its tray menu and leave the M1 on CPU or GPU. No uninstall is needed.
+3. Open AtlasDeck.exe. New profiles start in Number preview at 42.0. Click Connect case to send data. With the startup animation enabled the first frames are 666, 444, 222. Try Number at 42.0 to check the digits.
+4. Select a mode. The X button hides the app. Click its tray icon to restore or right-click for modes and Exit. Setup pauses updates. To return to stock, exit Atlas Deck and restart ZEUS CAST.
+
+STARTUP
+Setup can start the app at sign-in and connect automatically. Both switches start off. If you enable both, disable ZEUS CAST in Windows Startup Apps so the programs do not compete. Leave the folder where it is. To uninstall, clear both switches, save, exit via the tray and delete the extracted folder. Optional settings cleanup is below.
+
+READ THE DISPLAY
+Only the three digits and decimal are used. Ignore fixed CPU/GPU and temperature markings when showing other values. The status line tells you what is being sent. A dash in preview means no usable reading. The case receives 000 as a placeholder when a source is missing, invalid or outside the numeric range. A real zero also reads 000. The last value can remain after a disconnect. If output stops, check the status, select CPU or GPU on the case and reconnect. Stop and reopen ZEUS CAST if the case goes dark.
+
+AUTO
+Priority runs from the configured game process to MSFS, active or paused print, playing Spotify desktop, then NVIDIA GPU temperature. Download rate is the final fallback. Detection is based on running processes, including games in the background. Set a mode manually to pin it. A volume change overrides the mode for three seconds. GPU heat alerts take priority and alternate the actual temperature and 999 at the configured threshold (default 85 C). This is a display cue only. It does not control fans or provide thermal protection.
+
+LIVE MODES
+• GPU temp, GPU watts and GPU load use the first NVIDIA device via the driver NVML library. Board watts are not whole-PC power. Unsupported readings may be unavailable.
+• Game FPS uses Intel PresentMon 2.6.1 x64, optional, checked against the SHA-256 below. Default process is VALORANT-Win64-Shipping. Change this to another game's process name in Setup. This is a rolling estimate of presented frames from the selected process, not an injected overlay. Menus, multiple swap chains, game protections and trace permissions may affect results. If no frames appear, verify Task Manager > Details and Windows Performance Log Users membership. If your system restricts tracing, ask its administrator. Do not disable anti-cheat. The helper is used for FPS only.
+• Ping measures round-trip time to the configured ICMP host (default 1.1.1.1). It cannot read Valorant's in-match latency. Some hosts block ping.
+• Rank RR displays current Valorant ranked rating. Enter name#tag, region and a HenrikDev API key. This sends your Riot ID and region to HenrikDev when selected. No Riot credentials. Refresh every three minutes. https://docs.henrikdev.xyz/valorant/api-reference/mmr
+• Spotify uses the Windows media timeline for the Spotify desktop app. It shows percent played, no login in Atlas Deck. A browser player, ads or a session with no timeline may give no data.
+• Download is total received decimal MB/s across Ethernet and Wi-Fi adapters, including local traffic. Virtual interfaces can double count. The preview also shows Mbps.
+• Stock uses the Finnhub quote endpoint. Get a key at https://finnhub.io/register and enter it in Setup. NVDA is the default. Enter a single US symbol. Refresh once a minute while selected. The case rounds USD to tenths below 100 and whole dollars above. The app shows cents and local quote time. Quotes can be delayed or from a previous trading session. Check the timestamp.
+• Discord reads a leading count such as (3) from Discord's desktop window title only. Most clients do not always expose one. There is no account login or private message access. A local count file is also supported.
+• Volume follows the Windows default multimedia output and reads zero when muted.
+• Heading, Airspeed and Altitude require Microsoft Flight Simulator and the Microsoft x64 SimConnect.dll. From the official MSFS SDK, copy the native SimConnect SDK/lib/SimConnect.dll beside AtlasDeck.exe before opening it. Do not substitute the managed Microsoft.FlightSimulator.SimConnect.dll. Load a flight. Units are magnetic degrees, indicated knots and hundreds of feet. For simulation only.
+• 3D print requires a network print host. For OctoPrint set its base URL and application API key. For Moonraker use port 7125 or a URL ending in /printer. Example http://printer.local:7125. Only use trusted addresses. Keys require HTTPS. Only keyless HTTP works on a trusted LAN. Auto and 3D print check progress every five seconds. An SD-card-only printer cannot send this data.
+• Pomodoro alternates 25 minutes of focus and 5 minutes of rest. Countdown lets you set 1 to 5940 seconds. At 10 minutes or more, the panel shows minutes rounded up. Below that, 359 means 3 min 59 sec. Stopwatch shows seconds and wraps at 1000.
+• Local and Zulu clocks alternate 1HH then 2MM. For example, 114 followed by 235 reads 14:35. Digit sweep cycles 000 through 999. Number accepts integers up to 999 or one decimal up to 99.9.
+
+LOCAL INPUT AND PRIVACY
+Setup > Profile folder opens %LOCALAPPDATA%\AtlasDeckCommunity. The profile.bin file uses Windows current-user data protection. Delete it with the app closed to reset the profile. Disable launch at sign-in in Setup first.
+For File input, save value.txt here with a single number like 145 or 25.7. Other tools can overwrite this file. For Discord use discord.txt when no badge is visible. Rank RR can read rr.txt when no account is configured. Files persist and can go stale. Check the file timestamp in the app. Never paste passwords or API keys into these text files.
+Network requests are limited to the configured ping target, rank provider, stock provider and printer as their modes run. No telemetry or cloud profile. API access and rate limits are controlled by the providers.
+
+BUILD AND VERIFICATION
+From the source repository run dotnet publish -c Release with .NET SDK 8.0.428. Run dotnet run --project tests to check core logic. For FPS obtain the official x64 console release below, verify the hash with Get-FileHash and name it PresentMon.exe beside AtlasDeck.exe. The Windows app has not been run on the physical M1. External feeds require on-PC validation.
+PresentMon release https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1
+PresentMon SHA-256 809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a
+
+OPTIONAL   /   GAME FPS
+Exit the old version from the tray. Extract the entire folder. If using FPS, leave PresentMon.exe beside AtlasDeck.exe. You can try Game FPS without connecting the case. If you use start at sign-in, open Setup and save again to register the new location.
+Start a match or practice range. Select Game FPS and click Lock game. Within five seconds switch to the actual game and leave it in front until the timer ends. Atlas Deck saves the name for future sessions and pins the current process ID while it runs. Switching back to the dashboard does not retarget capture. The FPS number can drop when the game loses focus.
+If no value appears, open FPS details. A missing PID means no matching process was found. Access denied means Windows blocked the trace. Ask your Windows administrator about Performance Log Users membership, then sign out and back in after any change. A helper warning without an error can be normal. If the game is not emitting frames, do not disable anti-cheat. Use the game's built-in counter for comparison.
+

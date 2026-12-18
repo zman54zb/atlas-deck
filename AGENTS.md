@@ -1,0 +1,1 @@
+Keep hardware matching narrow. Never commit profiles, binaries, logs or personal captures. Use README commands on Windows, run the offline preview from a new directory and separate device observations from simulated tests. Review dependency locks and license notices together.
