@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+*.pdb
+*.exe
+*.dll
+*.bin*
+*.zip
+*.log
+.env*
+*.pfx
+value.txt
+rr.txt
+discord.txt
