@@ -16,7 +16,7 @@ Turn the three digits on a GAMDIAS ATLAS M1 case into a timer, a network meter o
 ### Choose a source
 
 - **Offline** — clocks, stopwatch, countdown, Pomodoro, fixed digits and digit sweep.
-- **PC** — NVIDIA GPU readings, receive rate, volume, Spotify progress and Discord window badge where available.
+- **PC** — NVIDIA GPU readings, receive rate, volume, Spotify progress (local media build only) and Discord window badge where available.
 - **Optional** — PresentMon for FPS, SimConnect for flight data, ping, Finnhub quotes, HenrikDev rank and OctoPrint or Moonraker progress. Enter your own settings in Setup. Auto can poll a configured printer.
 - **File input** — open Setup → Profile folder, create value.txt containing just `25.7`, then choose File input. Update the file to change the display. Old values persist.
 
@@ -34,4 +34,6 @@ dotnet run --project tests -c Release
 dotnet publish AtlasDeck.csproj -c Release --no-restore
 ```
 
-The portable folder is under bin/Release/net10.0-windows10.0.19041.0/win-x64/publish. See [contributing](CONTRIBUTING.md), [roadmap](docs/roadmap.md), [changes](CHANGELOG.md) and [licenses](NOTICE.md). Development and test preparation used AI assistance. Hardware reports are especially welcome.
+For Spotify on your own machine, use the optional Windows SDK build. Run **dotnet restore AtlasDeck.csproj -p:LocalMedia=true --locked-mode** and **dotnet publish AtlasDeck.csproj -c Release -p:LocalMedia=true --no-restore**. Keep that binary private. Restore the default configuration again before a portable build.
+
+The portable folder is under bin/Release/net10.0-windows/win-x64/publish. See [contributing](CONTRIBUTING.md), [roadmap](docs/roadmap.md), [changes](CHANGELOG.md) and [licenses](NOTICE.md). Development and test preparation used AI assistance. Hardware reports are especially welcome.

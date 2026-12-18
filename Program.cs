@@ -91,6 +91,9 @@ class Deck:Form{
   var menu=new ContextMenuStrip();menu.Items.Add("Open Atlas Deck",null,(_,_)=>Reveal());
   var sub=new ToolStripMenuItem("Display mode");foreach(var k in modes)sub.DropDownItems.Add(k,null,(_,_)=>SelectMode(k));menu.Items.Add(sub);
   menu.Items.Add("Connect / disconnect",null,(_,_)=>Toggle());menu.Items.Add("Exit Atlas Deck",null,(_,_)=>{exit=true;Close();});
+#if !LOCAL_MEDIA
+  tiles["Spotify"].Text="Spotify (local)";
+#endif
   tray.Icon=Icon;tray.Text="Atlas Deck";tray.ContextMenuStrip=menu;tray.Visible=!demo;tray.MouseClick+=(_,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
   FormClosing+=(_,e)=>{if(!exit&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();return;}exit=true;timer.Stop();tray.Visible=false;tray.Dispose();io?.Dispose();feeds.Dispose();};
   Resize+=(_,_)=>{if(WindowState==FormWindowState.Minimized)Hide();};
@@ -181,6 +184,10 @@ class Deck:Form{
    var startup=Check("Start in tray at Windows sign-in",c.Start,0,0);var auto=Check("Connect automatically on launch",c.Connect,1,0);
    var vol=Check("Show volume changes for 3 seconds",c.Overlay,0,1);var alarm=Check("GPU alert  /  alternate temp and 999",c.Heat,1,1);
    var intro=Check("Startup digit animation",c.Animate,0,2);var music=Check("Switch to Spotify in Auto",c.AutoMusic,1,2);
+#if !LOCAL_MEDIA
+   music.Enabled=false;
+   music.Text="Spotify needs a local media build";
+#endif
    L(f,"Keys are protected by your Windows account. Setup pauses case updates. See the guide for API links.",22,507,710,44,13,Muted);
    B(f,"Profile folder",22,568,145,44,()=>Launch(Config.Dir));B(f,"Guide",177,568,106,44,()=>Launch(Path.Combine(AppContext.BaseDirectory,"Guide.txt")));
    B(f,"Cancel",461,568,117,44,f.Close);

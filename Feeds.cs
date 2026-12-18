@@ -6,7 +6,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using NAudio.CoreAudioApi;
+#if LOCAL_MEDIA
 using Windows.Media.Control;
+#endif
 class Config {
  public string Mode="Number",Game="VALORANT-Win64-Shipping",Host="1.1.1.1",Ticker="NVDA",Region="na",Riot="",Printer="",StockKey="",RankKey="",PrintKey="",Custom="42.0";
  public bool Overlay=true,Heat=true,Animate=true,Connect=false,Start=false,AutoMusic=true;
@@ -34,8 +36,10 @@ class Feeds:IDisposable {
  readonly Frames fps=new();readonly Flight sim=new();
  public int Volume=-1;public DateTime OverlayEnd;
  int volume=-1;long before; DateTime netTime;
+#if LOCAL_MEDIA
  GlobalSystemMediaTransportControlsSessionManager manager;
  DateTime nextMedia;
+#endif
  public bool Music;Reading track=Reading.Miss("Start Spotify playback first");
  public string Actual;public bool Hot;
  public bool Break;public DateTime? Deadline;public int Left=1500;
@@ -150,6 +154,7 @@ class Feeds:IDisposable {
    if(volume>=0&&volume!=Volume&&C.Overlay)OverlayEnd=DateTime.Now.AddSeconds(3);volume=Volume;
   }catch{Volume=-1;}
  }
+#if LOCAL_MEDIA
  async Task Media(){
   if(DateTime.Now<nextMedia)return;
   nextMedia=DateTime.Now.AddSeconds(1);Music=false;track=Reading.Miss("Start Spotify  /  enable Windows media controls");
@@ -165,6 +170,13 @@ class Feeds:IDisposable {
    Music=playing;track=Reading.Num(Math.Clamp(100*pos/duration,0,100),playing?"Spotify  /  % played":"Spotify  /  paused");
   }catch{manager=null;}
  }
+#else
+ Task Media(){
+  Music=false;
+  track=Reading.Miss("Spotify requires a local media build. See Guide.");
+  return Task.CompletedTask;
+ }
+#endif
  public async Task<Reading> Sample(){
   string mode=C.Mode;GPU.Read();Audio();var rate=Rate();
   if(Deadline.HasValue&&Remaining==0){Break=!Break;Left=Break?300:1500;Deadline=DateTime.Now.AddSeconds(Left);}

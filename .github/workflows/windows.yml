@@ -13,6 +13,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.405
+      - run: dotnet restore AtlasDeck.csproj -p:LocalMedia=true --locked-mode
+      - run: dotnet build AtlasDeck.csproj -c Release -p:LocalMedia=true --no-restore
       - run: dotnet restore AtlasDeck.csproj --locked-mode
       - run: dotnet run --project tests -c Release
       - run: dotnet publish AtlasDeck.csproj -c Release --no-restore -o ../portable
