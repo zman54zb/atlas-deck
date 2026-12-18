@@ -12,14 +12,17 @@ Check(Core.Mmr(JsonDocument.Parse("""{"data":{"current":{"rr":75}}}""").RootElem
 Check(Core.Fps(new double[]{5,5,5})==200);
 foreach(string bad in new[]{"-1","1234","aa","1.22","3.","","0.0\n"}){try{Core.Frame(bad);throw new Exception();}catch(ArgumentException){}}
 Console.WriteLine("Core checks passed");
+using var digest=System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
 foreach(var s in new string[]{null}.Concat(Enumerable.Range(0,1000).SelectMany(i=>new[]{i.ToString("000"),(i/10d).ToString("00.0",System.Globalization.CultureInfo.InvariantCulture)}))){
  var packet=Core.Frame(s);
+ digest.AppendData(packet,1,64);
  Check(packet.Length==65&&packet[0]==0&&packet[17]==(packet.Take(17).Sum(x=>(int)x)&255));
  Check(packet.Skip(5).Take(4).SequenceEqual(packet.Skip(10).Take(4)));
  Check(packet[8]==(s?.Contains('.')==true?1:0));
  Check(string.Concat(packet.Skip(5).Take(3))==(s??"000").Replace(".",""));
  Check(packet[3]==(s==null?255:1)&&packet[15]==(s==null?0:1));
 }
+Check(Convert.ToHexString(digest.GetHashAndReset())=="87529D3D66E5F91E18DBAF0690C77A340F32C324826C2315E62C75A153EEFB84");
 Check(Core.PrinterAllowed("https://printer.local/printer","test"));
 Check(Core.PrinterAllowed("http://printer.local:7125",""));
 Check(!Core.PrinterAllowed("http://printer.local","test"));
