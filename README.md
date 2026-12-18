@@ -2,13 +2,13 @@
 
 Turn the three digits on a GAMDIAS ATLAS M1 case into a timer, a network meter or a readout from your own script. Atlas Deck is an independent Windows tray app. Preview the digits without plugging in a case.
 
-**1.1.1 RC1 · experimental** · Windows x64, targeting Windows 10 build 19041 or later. The preview has run on Windows. Physical M1 output and external services still need validation.
+**1.1.1 RC1 · experimental** · Windows x64, targeting Windows 10 build 19041 or later. The maintainer tested the portable Windows build on one physical M1 and confirmed it displayed 42. Other readings and live services still need validation.
 
 ![Number mode showing 42.0 in a render of the Windows app](docs/preview.png)
 
 ### First run
 
-1. Extract the portable ZIP into a folder only you can edit. Leave the guide and licenses in place. The .NET runtime is included. The build is unsigned. Check its SHA-256 against the release manifest before opening it.
+1. [Download the Windows ZIP](https://github.com/zman54zb/atlas-deck/releases/download/v1.1.1-rc.1/AtlasDeck-1.1.1-rc.1-win-x64.zip). Extract the portable ZIP into a folder only you can edit. Leave the guide and licenses in place. The .NET runtime is included. The build is unsigned. Check its SHA-256 against the release manifest before opening it.
 2. Exit older Atlas Deck instances. Open **AtlasDeck.exe**. A new profile starts at **Number → 42.0**. Select Countdown or Local clock to try another source.
 3. For an M1 test, quit ZEUS CAST from the tray, select CPU or GPU on the case, then choose **Connect case**. The startup sequence sends 666, 444 and 222 before your value. Stop if the panel behaves unexpectedly.
 4. The X hides the window. Right-click the tray icon and choose **Exit Atlas Deck** before restarting ZEUS CAST.
