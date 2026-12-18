@@ -20,11 +20,11 @@ class PanelIO : IDisposable {
  public void Dispose(){s?.Dispose();s=null;}
 }
 static class GPU {
- [DllImport("nvml.dll")] static extern int nvmlInit_v2();
- [DllImport("nvml.dll")] static extern int nvmlDeviceGetHandleByIndex_v2(uint i,out IntPtr p);
- [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr p,out uint mw);
- [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr p,uint kind,out uint temp);
- [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr p,out ulong util);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("nvml.dll")] static extern int nvmlInit_v2();
+ [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("nvml.dll")] static extern int nvmlDeviceGetHandleByIndex_v2(uint i,out IntPtr p);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr p,out uint mw);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr p,uint kind,out uint temp);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.System32)] [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr p,out ulong util);
  static IntPtr handle;
  public static int Temp=-1,Watts=-1,Load=-1;
  public static void Read(){
@@ -44,6 +44,14 @@ class Frames : IDisposable {
  int? code;
  const string Session="AtlasDeckM1";
  static string path=Path.Combine(AppContext.BaseDirectory,"PresentMon.exe");
+ static FileStream VerifiedHelper(){
+  var file=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+  try{
+   if(Convert.ToHexString(SHA256.HashData(file))!="809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A")
+    throw new InvalidDataException("Unexpected PresentMon build. See Guide for the required SHA-256.");
+   return file;
+  }catch{file.Dispose();throw;}
+ }
  static ProcessStartInfo Start(string args)=>new(path,"--session_name "+Session+" "+args){CreateNoWindow=true,UseShellExecute=false,RedirectStandardOutput=true,RedirectStandardError=true};
  public string Note{get{lock(gate){
   if(error.Contains("access denied",StringComparison.OrdinalIgnoreCase))return "Windows denied FPS capture. See FPS details.";
@@ -58,7 +66,8 @@ class Frames : IDisposable {
   if(target==id&&DateTime.Now<retry)return;
   Dispose();target=id;retry=DateTime.Now.AddSeconds(25);
   try{
-   if(!File.Exists(path)||!Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).Equals("809C339627136CB618B1C702A330045614D90BED42A9A4C74F0D817D8142845A")){note="Extract the original PresentMon.exe beside AtlasDeck.exe";return;}
+   if(!File.Exists(path)){note="Add PresentMon 2.6.1 x64 for FPS. See Guide.";return;}
+   using var verified=VerifiedHelper();
    var proc=new Process{StartInfo=Start($"--process_id {id} --output_stdout --v1_metrics --no_console_stats --no_track_gpu --no_track_display --no_track_input --terminate_on_proc_exit --stop_existing_session"),EnableRaisingEvents=true};
    lock(gate){rows=new(id);p=proc;note="Waiting for frames from PID "+id;}
    proc.OutputDataReceived+=(o,e)=>{if(e.Data==null)return;lock(gate){if(p==proc)rows.Add(e.Data,Environment.TickCount64);}};
@@ -79,18 +88,18 @@ class Frames : IDisposable {
   Process old;
   lock(gate){old=p;p=null;target=0;code=null;error=warning="";note="Capture idle";rows=new(0);}
   if(old!=null){
-   try{if(!old.HasExited){using var stop=Process.Start(Start("--terminate_existing_session"));stop.WaitForExit(800);if(!old.WaitForExit(600))old.Kill();}}catch{}
+   try{if(!old.HasExited){using var verified=VerifiedHelper();using var stop=Process.Start(Start("--terminate_existing_session"));stop.WaitForExit(800);if(!old.WaitForExit(600))old.Kill();}}catch{try{if(!old.HasExited)old.Kill();}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}}
    old.Dispose();
   }
  }
 }
 class Flight : IDisposable {
  const string Lib="SimConnect.dll"; IntPtr h;DateTime retry,last;
- [DllImport(Lib)]static extern int SimConnect_Open(out IntPtr h,string name,IntPtr win,uint msg,IntPtr evt,uint index);
- [DllImport(Lib)]static extern int SimConnect_AddToDataDefinition(IntPtr h,uint id,string name,string unit,int type,float eps,uint datum);
- [DllImport(Lib)]static extern int SimConnect_RequestDataOnSimObject(IntPtr h,uint req,uint def,uint obj,uint period,uint flags,uint origin,uint interval,uint limit);
- [DllImport(Lib)]static extern int SimConnect_GetNextDispatch(IntPtr h,out IntPtr data,out uint len);
- [DllImport(Lib)]static extern int SimConnect_Close(IntPtr h);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)] [DllImport(Lib)]static extern int SimConnect_Open(out IntPtr h,string name,IntPtr win,uint msg,IntPtr evt,uint index);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)] [DllImport(Lib)]static extern int SimConnect_AddToDataDefinition(IntPtr h,uint id,string name,string unit,int type,float eps,uint datum);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)] [DllImport(Lib)]static extern int SimConnect_RequestDataOnSimObject(IntPtr h,uint req,uint def,uint obj,uint period,uint flags,uint origin,uint interval,uint limit);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)] [DllImport(Lib)]static extern int SimConnect_GetNextDispatch(IntPtr h,out IntPtr data,out uint len);
+ [DefaultDllImportSearchPaths(DllImportSearchPath.ApplicationDirectory | DllImportSearchPath.System32)] [DllImport(Lib)]static extern int SimConnect_Close(IntPtr h);
  public double[] V={-1,-1,-1};
  public void Read(){
   try{

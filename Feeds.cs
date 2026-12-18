@@ -8,10 +8,10 @@ using System.Text.RegularExpressions;
 using NAudio.CoreAudioApi;
 using Windows.Media.Control;
 class Config {
- public string Mode="Auto",Game="VALORANT-Win64-Shipping",Host="1.1.1.1",Ticker="NVDA",Region="na",Riot="",Printer="",StockKey="",RankKey="",PrintKey="",Custom="42.0";
+ public string Mode="Number",Game="VALORANT-Win64-Shipping",Host="1.1.1.1",Ticker="NVDA",Region="na",Riot="",Printer="",StockKey="",RankKey="",PrintKey="",Custom="42.0";
  public bool Overlay=true,Heat=true,Animate=true,Connect=false,Start=false,AutoMusic=true;
  public int Limit=85;
- public static readonly string Dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AtlasDeck");
+ public static readonly string Dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AtlasDeckCommunity");
  static string FileName=>Path.Combine(Dir,"profile.bin");
  static JsonSerializerOptions opts=new(){IncludeFields=true};
  public static Config Get(){
@@ -27,7 +27,7 @@ record Reading(string Digits,string Caption){
  public static Reading Num(double v,string msg,bool dp=false)=>new(Core.Digits(v,dp),v>999.49?"Above 999  /  "+msg:msg);
 }
 class Feeds:IDisposable {
- static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(6)};
+ static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(6),MaxResponseContentBufferSize=1024*1024};
  readonly Dictionary<string,(DateTime next,Reading value)> cache=new();
  public Config C;public Feeds(Config c){C=c;}
  int version;public void Clear(){version++;cache.Clear();}
@@ -66,7 +66,8 @@ class Feeds:IDisposable {
   using var doc=JsonDocument.Parse(await reply.Content.ReadAsStringAsync());return doc.RootElement.Clone();
  }
  async Task<Reading> Print(){
-  if(!Uri.TryCreate(C.Printer,UriKind.Absolute,out var addr)||!(addr.Scheme=="https"||addr.Scheme=="http")||addr.UserInfo!="")return Reading.Miss("Set the OctoPrint or Moonraker URL in Setup");
+  if(!Core.PrinterAllowed(C.Printer,C.PrintKey))return Reading.Miss("Check printer URL. Keys require HTTPS.");
+  var addr=new Uri(C.Printer);
   var url=C.Printer.TrimEnd('/');
   if(addr.Port==7125||url.EndsWith("/printer")){
    var j=await Json((url.EndsWith("/printer")?url:url+"/printer")+"/objects/query?virtual_sdcard&print_stats","X-Api-Key",C.PrintKey);

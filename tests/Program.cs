@@ -12,7 +12,19 @@ Check(Core.Mmr(JsonDocument.Parse("""{"data":{"current":{"rr":75}}}""").RootElem
 Check(Core.Fps(new double[]{5,5,5})==200);
 foreach(string bad in new[]{"-1","1234","aa","1.22","3.","","0.0\n"}){try{Core.Frame(bad);throw new Exception();}catch(ArgumentException){}}
 Console.WriteLine("Core checks passed");
-foreach(var s in new string[]{null}.Concat(Enumerable.Range(0,1000).SelectMany(i=>new[]{i.ToString("000"),(i/10d).ToString("00.0",System.Globalization.CultureInfo.InvariantCulture)})))Console.WriteLine(Convert.ToHexString(Core.Frame(s)));
+foreach(var s in new string[]{null}.Concat(Enumerable.Range(0,1000).SelectMany(i=>new[]{i.ToString("000"),(i/10d).ToString("00.0",System.Globalization.CultureInfo.InvariantCulture)}))){
+ var packet=Core.Frame(s);
+ Check(packet.Length==65&&packet[0]==0&&packet[17]==(packet.Take(17).Sum(x=>(int)x)&255));
+ Check(packet.Skip(5).Take(4).SequenceEqual(packet.Skip(10).Take(4)));
+ Check(packet[8]==(s?.Contains('.')==true?1:0));
+ Check(string.Concat(packet.Skip(5).Take(3))==(s??"000").Replace(".",""));
+ Check(packet[3]==(s==null?255:1)&&packet[15]==(s==null?0:1));
+}
+Check(Core.PrinterAllowed("https://printer.local/printer","test"));
+Check(Core.PrinterAllowed("http://printer.local:7125",""));
+Check(!Core.PrinterAllowed("http://printer.local","test"));
+foreach(var url in new[]{"ftp://example.org","https://user@example.org","https://example.org/?query","https://example.org/#frag","invalid"})
+ Check(!Core.PrinterAllowed(url,""));
 var rows=new FpsRows(75);
 rows.Add("Application,ProcessID,SwapChainAddress,Runtime,SyncInterval,PresentFlags,Dropped,TimeInSeconds,msInPresentAPI,msBetweenPresents",100);
 rows.Add("game.exe,74,0x1,DXGI,0,0,0,1,0,2.5",101);
@@ -23,3 +35,4 @@ Check(rows.Count==5&&rows.Value(200)==200&&rows.Value(2000)<0);
 var second=new FpsRows(5);
 second.Add("Application,ProcessID,FrameTime",0);
 second.Add("x,5,10.0",1);Check(second.Value(5)==100);
+Console.WriteLine("2,001 frames, printer policy and FPS checks passed");

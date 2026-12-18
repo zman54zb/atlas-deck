@@ -2,6 +2,10 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Text.Json;
 static class Core {
+ public static bool PrinterAllowed(string address,string key){
+  if(!Uri.TryCreate(address,UriKind.Absolute,out var uri)||uri.Host==""||uri.UserInfo!=""||uri.Query!=""||uri.Fragment!="")return false;
+  return uri.Scheme=="https"||uri.Scheme=="http"&&key=="";
+ }
  public static byte[] Frame(string text=null){
   if(text!=null&&!Regex.IsMatch(text,@"\A(?:[0-9]{1,3}|[0-9]{1,2}\.[0-9])\z"))throw new ArgumentException("Three digits maximum");
   var d=(text??"000").Replace(".","").PadLeft(3,'0');

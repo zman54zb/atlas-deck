@@ -4,6 +4,12 @@ using System.Drawing.Drawing2D;
 using System.Text.RegularExpressions;
 static class Program{
  [STAThread]static void Main(string[] args){
+  if(args.SequenceEqual(new[]{"--preview-test"})){
+   ApplicationConfiguration.Initialize();
+   using var demo=new Deck(false,true);
+   demo.RenderPreview();
+   return;
+  }
   using var m=new Mutex(true,@"Local\AtlasDeckM1User",out var first);
   ApplicationConfiguration.Initialize();
   if(!first){MessageBox.Show("Atlas Deck is already running. Click its tray icon to open it.");return;}
@@ -12,7 +18,7 @@ static class Program{
 }
 class Deck:Form{
  static Color Bg=Color.FromArgb(15,18,23),Card=Color.FromArgb(26,31,39),Edge=Color.FromArgb(44,51,62),TextC=Color.FromArgb(240,245,250),Muted=Color.FromArgb(166,181,199),Lime=Color.FromArgb(190,249,113),Aqua=Color.FromArgb(108,242,213),Warn=Color.FromArgb(255,151,106);
- Config c=Config.Get();Feeds feeds;PanelIO io;
+ Config c;Feeds feeds;PanelIO io;
  readonly NotifyIcon tray=new();readonly System.Windows.Forms.Timer timer=new(){Interval=500};
  readonly Dictionary<string,Button> tiles=new();
  readonly string[] modes={"Auto","Game FPS","Rank RR","Ping","Spotify","Stock","Download","Discord","GPU temp","GPU watts","GPU load","Volume","Heading","Airspeed","Altitude","3D print","Pomodoro","Stopwatch","Local clock","Zulu clock","Number","Digit sweep","File input","Countdown"};
@@ -27,12 +33,34 @@ class Deck:Form{
   b.FlatAppearance.BorderSize=0;b.Click+=(s,e)=>f();return b;
  }
  static TextBox Box(Control p,string v,int x,int y,int w,bool pass=false)=>Put(p,new TextBox{Text=v,Font=F(16),BorderStyle=BorderStyle.FixedSingle,BackColor=Edge,ForeColor=TextC,UseSystemPasswordChar=pass},x,y,w,28);
- public Deck(bool hidden){
+ public void RenderPreview(){
+  StartPosition=FormStartPosition.Manual;
+  Location=new Point(-30000,-30000);
+  ShowInTaskbar=false;
+  Show();
+  Update();
+  name.Text=c.Mode;
+  caption.Text="Custom digits";
+  display.ShowValue(c.Custom,false);
+  using var bmp=new Bitmap(Width,Height);
+  DrawToBitmap(bmp,new Rectangle(Point.Empty,Size));
+  int bright=0;
+  for(int y=60;y<Height-20;y+=3)
+   for(int x=30;x<Width-30;x+=3)
+    if(bmp.GetPixel(x,y).G>180)bright++;
+  if(bright<200)throw new InvalidOperationException("Preview was blank");
+  if(File.Exists("preview.png")){Environment.ExitCode=2;return;}
+  using var output=new FileStream("preview.png",FileMode.CreateNew);
+  bmp.Save(output,System.Drawing.Imaging.ImageFormat.Png);
+  feeds.Dispose();tray.Dispose();timer.Dispose();
+ }
+ public Deck(bool hidden,bool demo=false){
+  c=demo?new Config{Mode="Number"}:Config.Get();
   feeds=new(c);Text="Atlas Deck   /   M1";AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
   ClientSize=new Size(930,646);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Bg;ForeColor=TextC;Font=F(14);
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-  L(this,"ATLAS",26,13,89,46,26,Lime,true);L(this,"DECK",113,13,86,46,26,TextC,true);
-  L(this,"M1    /    WINDOWS     1.1",215,19,250,36,12,Muted,true);
+  L(this,"ATLAS",26,13,104,46,24,Lime,true);L(this,"DECK",130,13,84,46,24,TextC,true);
+  L(this,"M1    /    WINDOWS     1.1.1 RC1",215,19,250,36,12,Muted,true);
   setup=B(this,"Setup",574,16,100,39,Settings);connect=B(this,"Connect case",685,16,219,39,Toggle,true);
   var face=Put(this,new Panel{BackColor=Card},26,78,390,312);
   name=L(face,"Preview",20,12,350,45,22,TextC,true);
@@ -54,7 +82,7 @@ class Deck:Form{
   }else feeds.Watch.Reset();RefreshButtons();});
   number=Box(this,c.Custom,26,410,180);apply=B(this,"Set number",225,402,191,46,()=>{try{Core.Frame(number.Text.Trim());c.Custom=number.Text.Trim();Save();}catch{MessageBox.Show("Use 0–999 or 0.0–99.9");}});
   pin=B(this,"Lock game  •  5 sec",26,402,191,46,Pick,true);
-  details=B(this,"FPS details",225,402,191,46,()=>MessageBox.Show(this,feeds.Diagnostics,"Atlas Deck 1.1   /   FPS details"));
+  details=B(this,"FPS details",225,402,191,46,()=>MessageBox.Show(this,feeds.Diagnostics,"Atlas Deck 1.1.1 RC1   /   FPS details"));
   footer=L(this,"",26,454,390,64,13,Muted);
   Put(this,new Panel{BackColor=Edge},26,536,878,1);
   status=L(this,"Preview only  /  Quit ZEUS CAST before connecting.",26,550,680,43,15,Aqua,true);
@@ -63,10 +91,10 @@ class Deck:Form{
   var menu=new ContextMenuStrip();menu.Items.Add("Open Atlas Deck",null,(_,_)=>Reveal());
   var sub=new ToolStripMenuItem("Display mode");foreach(var k in modes)sub.DropDownItems.Add(k,null,(_,_)=>SelectMode(k));menu.Items.Add(sub);
   menu.Items.Add("Connect / disconnect",null,(_,_)=>Toggle());menu.Items.Add("Exit Atlas Deck",null,(_,_)=>{exit=true;Close();});
-  tray.Icon=Icon;tray.Text="Atlas Deck";tray.ContextMenuStrip=menu;tray.Visible=true;tray.MouseClick+=(_,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
+  tray.Icon=Icon;tray.Text="Atlas Deck";tray.ContextMenuStrip=menu;tray.Visible=!demo;tray.MouseClick+=(_,e)=>{if(e.Button==MouseButtons.Left)Reveal();};
   FormClosing+=(_,e)=>{if(!exit&&e.CloseReason==CloseReason.UserClosing){e.Cancel=true;Hide();return;}exit=true;timer.Stop();tray.Visible=false;tray.Dispose();io?.Dispose();feeds.Dispose();};
   Resize+=(_,_)=>{if(WindowState==FormWindowState.Minimized)Hide();};
-  Shown+=(_,_)=>{if(hidden)Hide();if(c.Connect)Toggle();timer.Start();Tick();};
+  if(!demo)Shown+=(_,_)=>{if(hidden)Hide();if(c.Connect)Toggle();timer.Start();Tick();};
   timer.Tick+=(_,_)=>Tick();RefreshButtons();
  }
  async void Pick(){
@@ -158,11 +186,11 @@ class Deck:Form{
    B(f,"Cancel",461,568,117,44,f.Close);
    B(f,"Save",588,568,143,44,()=>{
     if(!int.TryParse(heat.Text,out var lim)||lim<60||lim>100){MessageBox.Show("Choose 60–100 °C.");return;}
-    if(printer.Text.Trim()!=""&&(!Uri.TryCreate(printer.Text.Trim(),UriKind.Absolute,out var u)||u.Scheme is not ("http" or "https")||u.UserInfo!=""||u.Query!="")){MessageBox.Show("Enter an HTTP or HTTPS printer URL without credentials or a query.");return;}
-    if(printer.Text.Trim()!=c.Printer&&pkey.Text!=""&&pkey.Text==c.PrintKey){MessageBox.Show("Clear the old printer key before changing the printer address.");return;}
+    if(printer.Text.Trim()!=""&&!Core.PrinterAllowed(printer.Text.Trim(),pkey.Text.Trim())){MessageBox.Show("Use HTTPS for printer keys. No URL credentials, queries or fragments. Keyless HTTP is allowed.");return;}
+    if(printer.Text.Trim()!=c.Printer&&pkey.Text!=""&&pkey.Text.Trim()==c.PrintKey){MessageBox.Show("Clear the old printer key before changing the printer address.");return;}
     try{
      using var k=Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-     if(startup.Checked)k.SetValue("AtlasDeck","\""+Application.ExecutablePath+"\" --tray");else k.DeleteValue("AtlasDeck",false);
+     if(startup.Checked)k.SetValue("AtlasDeckCommunity","\""+Application.ExecutablePath+"\" --tray");else k.DeleteValue("AtlasDeckCommunity",false);
     }catch{MessageBox.Show("Could not update Windows startup.");return;}
     c.Start=startup.Checked;c.Connect=auto.Checked;c.Heat=alarm.Checked;c.Overlay=vol.Checked;c.Animate=intro.Checked;c.AutoMusic=music.Checked;c.Limit=lim;
     c.Game=Regex.Replace(game.Text.Trim(),@"(?i)\.exe$","");c.Host=host.Text.Trim();c.Riot=id.Text.Trim();c.Region=region.Text.Trim().ToLowerInvariant();
