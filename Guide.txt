@@ -36,7 +36,7 @@ For File input, save value.txt here with a single number like 145 or 25.7. Other
 Network requests are limited to the configured ping target, rank provider, stock provider and printer as their modes run. No telemetry or cloud profile. API access and rate limits are controlled by the providers.
 
 BUILD AND VERIFICATION
-From the source repository run dotnet publish -c Release with .NET SDK 8.0.428. Run dotnet run --project tests to check core logic. For FPS obtain the official x64 console release below, verify the hash with Get-FileHash and name it PresentMon.exe beside AtlasDeck.exe. The Windows app has not been run on the physical M1. External feeds require on-PC validation.
+From the source repository run dotnet publish -c Release with .NET SDK 10.0.405. Run dotnet run --project tests to check core logic. For FPS obtain the official x64 console release below, verify the hash with Get-FileHash and name it PresentMon.exe beside AtlasDeck.exe. The Windows app has not been run on the physical M1. External feeds require on-PC validation.
 PresentMon release https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1
 PresentMon SHA-256 809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a
 

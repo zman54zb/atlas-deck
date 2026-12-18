@@ -26,7 +26,7 @@ The case retains its printed labels. A missing reading displays a dash in previe
 
 ### Build and contribute
 
-Use Windows x64 and .NET SDK 8.0.428. From the repository root run
+Use Windows x64 and .NET SDK 10.0.405. From the repository root run
 
 ```powershell
 dotnet restore AtlasDeck.csproj --locked-mode
@@ -34,4 +34,4 @@ dotnet run --project tests -c Release
 dotnet publish AtlasDeck.csproj -c Release --no-restore
 ```
 
-The portable folder is under bin/Release/net8.0-windows10.0.19041.0/win-x64/publish. See [contributing](CONTRIBUTING.md), [roadmap](docs/roadmap.md), [changes](CHANGELOG.md) and [licenses](NOTICE.md). Development and test preparation used AI assistance. Hardware reports are especially welcome.
+The portable folder is under bin/Release/net10.0-windows10.0.19041.0/win-x64/publish. See [contributing](CONTRIBUTING.md), [roadmap](docs/roadmap.md), [changes](CHANGELOG.md) and [licenses](NOTICE.md). Development and test preparation used AI assistance. Hardware reports are especially welcome.
